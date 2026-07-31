@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="description"
+      content="Simulador pedagógico de recepción e inspección logística."
+    />
+
+    <title>
+      Ruta Logística · Simulador pedagógico
+    </title>
+  </head>
+
+  <body>
+    <div id="app">
+      <!-- Barra superior -->
+      <header class="topbar">
+        <div class="brand">
+          <span
+            class="brand-mark"
+            aria-hidden="true"
+          >
+            RL
+          </span>
+
+          <div>
+            <p class="eyebrow">
+              SIMULADOR EDUCATIVO
+            </p>
+
+            <h1>Ruta Logística</h1>
+          </div>
+        </div>
+
+        <nav
+          class="topbar-actions"
+          aria-label="Opciones principales"
+        >
+          <a
+            class="button button-transport link-button"
+            href="./transport.html"
+            aria-label="Abrir la misión para elegir el medio de transporte"
+          >
+            Ver camiones
+          </a>
+
+          <button
+            id="readCurrentButton"
+            class="button button-quiet"
+            type="button"
+          >
+            Escuchar instrucción
+          </button>
+
+          <button
+            id="resetButton"
+            class="button button-quiet"
+            type="button"
+          >
+            Reiniciar
+          </button>
+        </nav>
+      </header>
+
+      <!-- Contenido principal -->
+      <main class="workspace">
+        <!-- Escenario 3D -->
+        <section
+          class="scene-shell"
+          aria-label="Escenario tridimensional de la bodega"
+        >
+          <canvas
+            id="renderCanvas"
+            aria-label="Bodega 3D. También puedes seleccionar los pallets desde el panel."
+          ></canvas>
+
+          <div
+            class="scene-guide"
+            aria-hidden="true"
+          >
+            <span class="guide-dot"></span>
+
+            Puedes girar la cámara arrastrando y
+            acercarte con la rueda.
+          </div>
+
+          <div
+            class="zone-legend"
+            aria-label="Zonas de destino"
+          >
+            <span>
+              <i class="legend-store"></i>
+              Almacenar
+            </span>
+
+            <span>
+              <i class="legend-review"></i>
+              Revisión
+            </span>
+
+            <span>
+              <i class="legend-report"></i>
+              Diferencia
+            </span>
+
+            <span>
+              <i class="legend-label"></i>
+              Etiqueta
+            </span>
+          </div>
+        </section>
+
+        <!-- Panel pedagógico -->
+        <aside
+          class="learning-panel"
+          aria-label="Guía de aprendizaje"
+        >
+          <div class="panel-scroll">
+            <!-- Encabezado de misión -->
+            <section class="mission-header">
+              <div class="mission-heading">
+                <div>
+                  <p class="eyebrow">
+                    MISIÓN 1
+                  </p>
+
+                  <h2>
+                    Recepción con atención
+                  </h2>
+                </div>
+
+                <span
+                  id="progressBadge"
+                  class="progress-badge"
+                >
+                  0 de 4
+                </span>
+              </div>
+
+              <p class="mission-purpose">
+                Aprende a observar, comparar y
+                decidir antes de almacenar.
+              </p>
+
+              <div
+                class="progress-track"
+                role="progressbar"
+                aria-label="Progreso de la misión"
+                aria-valuemin="0"
+                aria-valuemax="4"
+                aria-valuenow="0"
+              >
+                <span id="progressBar"></span>
+              </div>
+            </section>
+
+            <!-- Instrucción actual -->
+            <section
+              class="instruction-card"
+              aria-labelledby="instructionTitle"
+            >
+              <div class="step-chip">
+                <span id="stepNumber">
+                  1
+                </span>
+
+                Paso actual
+              </div>
+
+              <h3 id="instructionTitle">
+                Elige un pallet
+              </h3>
+
+              <p id="instructionText">
+                Selecciona un pallet en la bodega
+                o usa los botones de abajo.
+              </p>
+
+              <div class="instruction-actions">
+                <button
+                  id="hintButton"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  Necesito una pista
+                </button>
+
+                <button
+                  id="repeatButton"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  Repetir
+                </button>
+              </div>
+            </section>
+
+            <!-- Lista alternativa -->
+            <section
+              aria-labelledby="palletListTitle"
+            >
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">
+                    SELECCIÓN ALTERNATIVA
+                  </p>
+
+                  <h3 id="palletListTitle">
+                    Pallets recibidos
+                  </h3>
+                </div>
+              </div>
+
+              <div
+                id="palletList"
+                class="pallet-list"
+              ></div>
+            </section>
+
+            <!-- Caso seleccionado -->
+            <section
+              id="casePanel"
+              class="case-panel"
+              aria-labelledby="caseTitle"
+              hidden
+            >
+              <div class="case-heading">
+                <div>
+                  <p
+                    id="caseKicker"
+                    class="eyebrow"
+                  >
+                    PALLET
+                  </p>
+
+                  <h3 id="caseTitle">
+                    Pallet seleccionado
+                  </h3>
+                </div>
+
+                <span
+                  id="caseStatus"
+                  class="status-pill"
+                >
+                  Pendiente
+                </span>
+              </div>
+
+              <!-- Información del producto -->
+              <div class="product-summary">
+                <div>
+                  <span>Producto</span>
+
+                  <strong id="productName">
+                    —
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Código</span>
+
+                  <strong id="productSku">
+                    —
+                  </strong>
+                </div>
+              </div>
+
+              <!-- Evidencias -->
+              <section
+                aria-labelledby="evidenceTitle"
+              >
+                <div class="section-heading compact">
+                  <div>
+                    <p class="eyebrow">
+                      OBSERVA Y COMPARA
+                    </p>
+
+                    <h4 id="evidenceTitle">
+                      Revisa las tres evidencias
+                    </h4>
+                  </div>
+
+                  <span
+                    id="evidenceCounter"
+                    class="small-counter"
+                  >
+                    0 de 3
+                  </span>
+                </div>
+
+                <div class="evidence-actions">
+                  <button
+                    class="evidence-button"
+                    data-evidence="quantity"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      1
+                    </span>
+
+                    <span>
+                      <strong>
+                        Comparar cantidad
+                      </strong>
+
+                      <small>
+                        Orden vs. recibido
+                      </small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+
+                  <button
+                    class="evidence-button"
+                    data-evidence="package"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      2
+                    </span>
+
+                    <span>
+                      <strong>
+                        Mirar el embalaje
+                      </strong>
+
+                      <small>
+                        Buscar daños visibles
+                      </small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+
+                  <button
+                    class="evidence-button"
+                    data-evidence="label"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      3
+                    </span>
+
+                    <span>
+                      <strong>
+                        Comprobar etiqueta
+                      </strong>
+
+                      <small>
+                        Comparar identificación
+                      </small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+                </div>
+
+                <div
+                  id="evidenceResults"
+                  class="evidence-results"
+                  aria-live="polite"
+                >
+                  <p class="empty-state">
+                    Aquí aparecerá lo que descubras.
+                  </p>
+                </div>
+              </section>
+
+              <!-- Decisión -->
+              <section
+                id="decisionSection"
+                aria-labelledby="decisionTitle"
+              >
+                <div class="section-heading compact">
+                  <div>
+                    <p class="eyebrow">
+                      TOMA UNA DECISIÓN
+                    </p>
+
+                    <h4 id="decisionTitle">
+                      ¿Qué debe pasar con este pallet?
+                    </h4>
+                  </div>
+                </div>
+
+                <p
+                  id="decisionHelp"
+                  class="helper-text"
+                >
+                  Primero revisa las tres evidencias.
+                </p>
+
+                <div class="decision-grid">
+                  <button
+                    class="decision-button"
+                    data-action="STORE"
+                    type="button"
+                    disabled
+                  >
+                    <strong>
+                      Almacenar
+                    </strong>
+
+                    <span>
+                      Todo está correcto
+                    </span>
+                  </button>
+
+                  <button
+                    class="decision-button"
+                    data-action="REVIEW"
+                    type="button"
+                    disabled
+                  >
+                    <strong>
+                      Enviar a revisión
+                    </strong>
+
+                    <span>
+                      Hay daño físico
+                    </span>
+                  </button>
+
+                  <button
+                    class="decision-button"
+                    data-action="REPORT"
+                    type="button"
+                    disabled
+                  >
+                    <strong>
+                      Registrar diferencia
+                    </strong>
+
+                    <span>
+                      La cantidad no coincide
+                    </span>
+                  </button>
+
+                  <button
+                    class="decision-button"
+                    data-action="VERIFY_LABEL"
+                    type="button"
+                    disabled
+                  >
+                    <strong>
+                      Verificar etiqueta
+                    </strong>
+
+                    <span>
+                      La identificación no coincide
+                    </span>
+                  </button>
+                </div>
+              </section>
+            </section>
+          </div>
+
+          <!-- Retroalimentación -->
+          <div
+            id="feedbackBox"
+            class="feedback-box"
+            role="status"
+            aria-live="polite"
+          >
+            <span
+              id="feedbackIcon"
+              class="feedback-icon"
+              aria-hidden="true"
+            >
+              i
+            </span>
+
+            <div>
+              <strong id="feedbackTitle">
+                Comienza con calma
+              </strong>
+
+              <p id="feedbackText">
+                No hay límite de tiempo. Puedes
+                pedir pistas y volver a intentarlo.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Ventana de misión completada -->
+      <div
+        id="completionDialog"
+        class="dialog-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="completionTitle"
+        hidden
+      >
+        <section class="completion-dialog">
+          <p class="eyebrow">
+            MISIÓN COMPLETADA
+          </p>
+
+          <h2 id="completionTitle">
+            Tomaste cuatro decisiones logísticas
+          </h2>
+
+          <p>
+            Revisaste evidencias antes de actuar.
+            Esa es una habilidad central en la
+            recepción de mercancías.
+          </p>
+
+          <div class="achievement-grid">
+            <div>
+              <span>
+                Pallets resueltos
+              </span>
+
+              <strong>
+                4 / 4
+              </strong>
+            </div>
+
+            <div>
+              <span>
+                Procedimiento
+              </span>
+
+              <strong>
+                Observar → decidir
+              </strong>
+            </div>
+          </div>
+
+          <div class="reflection-box">
+            <strong>
+              Idea para recordar
+            </strong>
+
+            <p>
+              Un pallet no se almacena por
+              apariencia: primero se compara la
+              cantidad, el embalaje y la etiqueta.
+            </p>
+          </div>
+
+          <div class="dialog-actions">
+            <a
+              class="button button-primary link-button"
+              href="./transport.html"
+              aria-label="Continuar a la misión de selección de transporte"
+            >
+              Continuar: elegir transporte
+            </a>
+
+            <button
+              id="playAgainButton"
+              class="button button-secondary"
+              type="button"
+            >
+              Practicar recepción otra vez
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script
+      type="module"
+      src="/src/main.ts"
+    ></script>
+  </body>
+</html>

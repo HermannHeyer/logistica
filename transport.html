@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0"
+    />
+
+    <meta
+      name="description"
+      content="Simulador pedagógico para elegir medios de transporte logístico."
+    />
+
+    <title>
+      Ruta Logística · Selección de transporte
+    </title>
+  </head>
+
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <a
+          class="brand brand-link"
+          href="./index.html"
+          aria-label="Volver a la misión de recepción"
+        >
+          <span
+            class="brand-mark"
+            aria-hidden="true"
+          >
+            RL
+          </span>
+
+          <span>
+            <span class="eyebrow">
+              SIMULADOR EDUCATIVO
+            </span>
+
+            <strong class="brand-title">
+              Ruta Logística
+            </strong>
+          </span>
+        </a>
+
+        <div class="topbar-actions">
+          <button
+            id="readTransportButton"
+            class="button button-quiet"
+            type="button"
+          >
+            Escuchar instrucción
+          </button>
+
+          <a
+            class="button button-quiet link-button"
+            href="./index.html"
+          >
+            Volver a recepción
+          </a>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <!-- Escenario tridimensional -->
+        <section
+          class="scene-shell transport-scene-shell"
+          aria-label="Patio tridimensional con medios de transporte"
+        >
+          <canvas
+            id="transportCanvas"
+            aria-label="Cuatro vehículos 3D. También puedes seleccionarlos desde el panel."
+          ></canvas>
+
+          <div class="scene-guide">
+            <span class="guide-dot"></span>
+
+            <span id="transportSceneGuide">
+              Selecciona un vehículo en 3D o desde
+              las tarjetas.
+            </span>
+          </div>
+
+          <div
+            class="transport-scene-key"
+            aria-hidden="true"
+          >
+            <span>1. Revisa el envío</span>
+            <span>2. Compara capacidades</span>
+            <span>3. Confirma tu elección</span>
+          </div>
+        </section>
+
+        <!-- Panel pedagógico -->
+        <aside
+          class="learning-panel"
+          aria-label="Guía para elegir transporte"
+        >
+          <div class="panel-scroll">
+            <!-- Encabezado -->
+            <section class="mission-header">
+              <div class="mission-heading">
+                <div>
+                  <p class="eyebrow">
+                    MISIÓN 2
+                  </p>
+
+                  <h1 class="panel-title">
+                    Elige el transporte
+                  </h1>
+                </div>
+
+                <span
+                  id="transportProgressBadge"
+                  class="progress-badge"
+                >
+                  0 de 4
+                </span>
+              </div>
+
+              <p class="mission-purpose">
+                Aprende a relacionar la mercancía con
+                la capacidad y las condiciones del
+                vehículo.
+              </p>
+
+              <div
+                id="transportProgressTrack"
+                class="progress-track"
+                role="progressbar"
+                aria-label="Progreso de la misión de transporte"
+                aria-valuemin="0"
+                aria-valuemax="4"
+                aria-valuenow="0"
+              >
+                <span id="transportProgressBar"></span>
+              </div>
+            </section>
+
+            <!-- Instrucción actual -->
+            <section
+              class="instruction-card"
+              aria-labelledby="transportInstructionTitle"
+            >
+              <div class="step-chip">
+                <span id="transportStepNumber">
+                  1
+                </span>
+
+                Paso actual
+              </div>
+
+              <h2 id="transportInstructionTitle">
+                Revisa el envío
+              </h2>
+
+              <p id="transportInstructionText">
+                Abre las cuatro evidencias antes de
+                elegir un vehículo.
+              </p>
+
+              <div class="instruction-actions">
+                <button
+                  id="transportHintButton"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  Necesito una pista
+                </button>
+
+                <button
+                  id="transportRepeatButton"
+                  class="button button-secondary"
+                  type="button"
+                >
+                  Repetir
+                </button>
+              </div>
+            </section>
+
+            <!-- Lista de casos -->
+            <section
+              aria-labelledby="shipmentListTitle"
+            >
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">
+                    CASOS DE PRÁCTICA
+                  </p>
+
+                  <h2
+                    id="shipmentListTitle"
+                    class="section-title"
+                  >
+                    Envíos pendientes
+                  </h2>
+                </div>
+              </div>
+
+              <div
+                id="shipmentList"
+                class="shipment-list"
+              ></div>
+            </section>
+
+            <!-- Caso de envío seleccionado -->
+            <section
+              class="transport-case-panel"
+              aria-labelledby="shipmentTitle"
+            >
+              <div class="case-heading">
+                <div>
+                  <p
+                    id="shipmentKicker"
+                    class="eyebrow"
+                  >
+                    ENVÍO
+                  </p>
+
+                  <h2
+                    id="shipmentTitle"
+                    class="transport-case-title"
+                  >
+                    —
+                  </h2>
+                </div>
+
+                <span
+                  id="shipmentStatus"
+                  class="status-pill"
+                >
+                  Pendiente
+                </span>
+              </div>
+
+              <p
+                id="shipmentProduct"
+                class="shipment-product"
+              >
+                —
+              </p>
+
+              <!-- Resumen -->
+              <div
+                class="shipment-summary"
+                aria-label="Resumen del envío"
+              >
+                <div>
+                  <span>Pallets</span>
+
+                  <strong id="shipmentPallets">
+                    —
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Peso</span>
+
+                  <strong id="shipmentWeight">
+                    —
+                  </strong>
+                </div>
+
+                <div>
+                  <span>Volumen</span>
+
+                  <strong id="shipmentVolume">
+                    —
+                  </strong>
+                </div>
+              </div>
+
+              <!-- Condiciones del envío -->
+              <section
+                aria-labelledby="transportEvidenceTitle"
+              >
+                <div class="section-heading compact">
+                  <div>
+                    <p class="eyebrow">
+                      LEE LAS CONDICIONES
+                    </p>
+
+                    <h3 id="transportEvidenceTitle">
+                      Revisa cuatro datos
+                    </h3>
+                  </div>
+
+                  <span
+                    id="transportEvidenceCounter"
+                    class="small-counter"
+                  >
+                    0 de 4
+                  </span>
+                </div>
+
+                <div class="transport-evidence-grid">
+                  <button
+                    class="transport-evidence-button"
+                    data-factor="capacity"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      1
+                    </span>
+
+                    <span>
+                      <strong>Carga</strong>
+                      <small>Peso y volumen</small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+
+                  <button
+                    class="transport-evidence-button"
+                    data-factor="temperature"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      2
+                    </span>
+
+                    <span>
+                      <strong>Temperatura</strong>
+                      <small>Ambiente o frío</small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+
+                  <button
+                    class="transport-evidence-button"
+                    data-factor="distance"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      3
+                    </span>
+
+                    <span>
+                      <strong>Distancia</strong>
+                      <small>Longitud de la ruta</small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+
+                  <button
+                    class="transport-evidence-button"
+                    data-factor="access"
+                    type="button"
+                  >
+                    <span class="evidence-number">
+                      4
+                    </span>
+
+                    <span>
+                      <strong>Acceso</strong>
+                      <small>Espacio para maniobrar</small>
+                    </span>
+
+                    <span class="evidence-state">
+                      Revisar
+                    </span>
+                  </button>
+                </div>
+
+                <div
+                  id="transportEvidenceResults"
+                  class="evidence-results"
+                  aria-live="polite"
+                >
+                  <p class="empty-state">
+                    Aquí aparecerá la información
+                    que revises.
+                  </p>
+                </div>
+              </section>
+
+              <!-- Selección del vehículo -->
+              <section
+                aria-labelledby="vehicleOptionsTitle"
+              >
+                <div class="section-heading compact">
+                  <div>
+                    <p class="eyebrow">
+                      COMPARA Y ELIGE
+                    </p>
+
+                    <h3 id="vehicleOptionsTitle">
+                      Medios de transporte
+                    </h3>
+                  </div>
+                </div>
+
+                <p
+                  id="vehicleHelp"
+                  class="helper-text"
+                >
+                  Primero revisa las cuatro
+                  condiciones del envío.
+                </p>
+
+                <div
+                  id="vehicleList"
+                  class="vehicle-list"
+                ></div>
+
+                <button
+                  id="confirmVehicleButton"
+                  class="button button-primary button-wide confirm-vehicle-button"
+                  type="button"
+                  disabled
+                >
+                  Confirmar transporte
+                </button>
+              </section>
+            </section>
+
+            <p class="didactic-note">
+              Las capacidades son valores didácticos
+              del simulador y pueden adaptarse a los
+              vehículos reales de cada institución.
+            </p>
+          </div>
+
+          <!-- Retroalimentación -->
+          <div
+            id="transportFeedbackBox"
+            class="feedback-box"
+            role="status"
+            aria-live="polite"
+          >
+            <span
+              id="transportFeedbackIcon"
+              class="feedback-icon"
+              aria-hidden="true"
+            >
+              i
+            </span>
+
+            <div>
+              <strong id="transportFeedbackTitle">
+                Comienza comparando
+              </strong>
+
+              <p id="transportFeedbackText">
+                No hay límite de tiempo. Puedes
+                revisar los datos varias veces.
+              </p>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Ventana final -->
+      <div
+        id="transportCompletionDialog"
+        class="dialog-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="transportCompletionTitle"
+        hidden
+      >
+        <section class="completion-dialog">
+          <p class="eyebrow">
+            MISIÓN COMPLETADA
+          </p>
+
+          <h2 id="transportCompletionTitle">
+            Elegiste el transporte para cuatro
+            envíos
+          </h2>
+
+          <p>
+            Comparaste capacidad, temperatura,
+            distancia y acceso antes de tomar una
+            decisión.
+          </p>
+
+          <div class="achievement-grid">
+            <div>
+              <span>
+                Envíos resueltos
+              </span>
+
+              <strong>
+                4 / 4
+              </strong>
+            </div>
+
+            <div>
+              <span>
+                Método aprendido
+              </span>
+
+              <strong>
+                Condiciones → vehículo
+              </strong>
+            </div>
+          </div>
+
+          <div class="reflection-box">
+            <strong>
+              Idea para recordar
+            </strong>
+
+            <p>
+              El vehículo más grande no siempre es
+              el mejor. Debe cumplir las condiciones
+              sin desperdiciar capacidad ni recursos.
+            </p>
+          </div>
+
+          <div class="dialog-actions">
+            <button
+              id="repeatTransportButton"
+              class="button button-primary"
+              type="button"
+            >
+              Practicar otra vez
+            </button>
+
+            <a
+              class="button button-secondary link-button"
+              href="./index.html"
+            >
+              Volver a recepción
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script
+      type="module"
+      src="/src/transport.ts"
+    ></script>
+  </body>
+</html>
